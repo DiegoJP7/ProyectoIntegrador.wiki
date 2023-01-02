@@ -1,11 +1,12 @@
-Proyecto Integrador Entrega 1
+#  Proyecto Integrador Entrega 1
 
-Integrantes
+### Integrantes
+
 -Diego Jumbo Pardo
 
 -Freddy Leon Arias
 
- Tabla de Datos
+ # Tabla de Datos
 
 
 | **Nombre de Columna** |     **Tipo**     | **Propositos** |                                **Observaciones**                               |
