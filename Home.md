@@ -34,3 +34,7 @@
 | cast                  |      String      | Casting de actores, los cuales participaron en la película                          | De igual manera el casting de actores parece no tener un separador más que un espacio, lo cual complica la tarea debido a que no sabemos el nombre completo de un actor                                                                                      |
 | crew                  |       JSON       | Equipo de producción con el cual con toda la película                               | El equipo de producción no está presente en algunas de las películas, por lo que se da entender que no se pudo obtener información o que no se hizo público en el mismo                                                                                      |
 | director              |      String      | Nombre del director o directores que dirigieron la película                         | Alguno de los nombres o el nombre completo de alguno de los directores parece estar corrompido o en una sintaxis ilegible por ejemplo: "\u00c9ric Tessier"                                                                                                   |
+
+# Análisis de datos en columnas numéricas
+## Estadísticas Básicas
+
