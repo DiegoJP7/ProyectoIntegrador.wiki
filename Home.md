@@ -37,4 +37,101 @@
 
 # Análisis de datos en columnas numéricas
 ## Estadísticas Básicas
+## Presupuesto
 
+```scala
+println("Presupuesto")
+  //
+  val budget=data.flatMap(x=>x.get("budget"))
+  val budgetName=data.map(x=>(x.get("budget"),x.get("original_title"))match {
+    case (b,o)=>(b.get.toDouble,o.get)
+  })
+  val sumBug=budget.map(x=>x.toDouble).sum
+```
+### Presupuesto mas alto
+```scala
+println("Presupuesto mas alto:")
+  println(budgetName.maxBy(_._1)._2+" // "+ budgetName.maxBy(_._1)._1+"\n")
+```
+### Promedio
+```scala
+  println(sumBug/budget.size+"\n")
+```
+### Presupuesto mas bajo
+```scala
+println(budgetName.minBy(_._1)._2.filter(x=>x != 0) +" // "+ budget.map(x=>x.toDouble).filter(x=>x != 0).min+"\n")
+```
+
+
+
+## ID
+```scala
+val id=data.flatMap(x=>x.get("id"))
+  val idName=data.map(x=>(x.get("id"),x.get("original_title"))match {
+    case (i,o)=>(i.get.toInt,o.get)
+  })
+  val sumID=id.map(x=>x.toDouble).sum
+```
+
+### ID mas alto
+```scala
+  println(idName.maxBy(_._1)._2+" // "+ idName.maxBy(_._1)._1+"\n")
+```
+
+### Promedio
+```scala
+  println(sumID/id.size+"\n")
+```
+
+### ID mas bajo
+```scala
+  println(idName.minBy(_._1)._2+" // "+ idName.minBy(_._1)._1+"\n")
+```
+
+
+
+## Popularidad
+```scala
+  val pupularity=data.flatMap(x=>x.get("popularity"))
+  val popularityName=data.map(x=>(x.get("popularity"),x.get("original_title"))match {
+    case (p,o)=>(p.get.toDouble,o.get)
+  })
+  val sumPop=pupularity.map(x=>x.toDouble).sum
+```
+
+### Popularidad mas alto
+```scala
+  println(popularityName.maxBy(_._1)._2 +" // "+ popularityName.maxBy(_._1)._1+"\n")
+```
+
+### Promedio
+```scala
+  println(sumPop/pupularity.size+"\n")
+```
+
+### Popularidad mas bajo
+```scala
+ println(popularityName.minBy(_._1)._2.filter(x=>x != 0) +" // "+ pupularity.map(x=>x.toDouble).filter(x=>x != 0).min+"\n")
+```
+
+
+
+## Titulo
+```scala
+//codigo aqui
+```
+
+### ...... mas alto
+```scala
+//codigo aqui
+```
+
+### Promedio
+```scala
+//codigo aqui
+```
+
+###..... mas bajo
+```scala
+//codigo aqui
+```
