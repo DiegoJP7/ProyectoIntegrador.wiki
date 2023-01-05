@@ -17,7 +17,7 @@
 - Jorge Afranio Lopez Vargas
 
 
-## Profesor de Base de Datos
+### Profesor de Base de Datos
 
 - Jorge Luis Landacay Jaramillo
 
