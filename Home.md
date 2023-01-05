@@ -6,6 +6,22 @@
 
 -Freddy Leon Arias
 
+
+### Profesor del Proyecto Integrador
+
+-Omar Alexander Ruiz Vivanco
+
+
+### Profesor de Programación Funcional y Reactiva
+
+- Jorge Afranio Lopez Vargas
+
+
+## Profesor de Base de Datos
+
+- Jorge Luis Landacay Jaramillo
+
+
  # Tabla de Datos
 
 
