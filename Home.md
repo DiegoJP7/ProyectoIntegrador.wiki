@@ -148,6 +148,43 @@ val id=data.flatMap(x=>x.get("id"))
 ```
 
 ###..... mas bajo
+
 ```scala
 //codigo aqui
 ```
+
+#Diagramas Analíticos
+
+##Datos Numéricos
+#### Budget
+![Budget](https://user-images.githubusercontent.com/93013179/216453271-2e6586b0-7d94-40b1-881c-393e7cf4ceb0.png)
+#### Popularity
+![Popularity](https://user-images.githubusercontent.com/93013179/216453275-fb0cfd08-81c7-4fbc-bb64-6881a7ad3e2c.png)
+#### Revenue
+![Revenue](https://user-images.githubusercontent.com/93013179/216453277-ccb3ef70-086e-4a73-bc26-00abbd86fa0c.png)
+####
+![Taller](https://user-images.githubusercontent.com/93013179/216453281-31dcc23d-3204-4258-a1f6-904567e3a91e.png)
+#### Vote Count
+![Vote-Count](https://user-images.githubusercontent.com/93013179/216453283-cc2cda96-c592-48ec-8235-42f22bb2d7fc.png)
+#### Vote
+![Vote](https://user-images.githubusercontent.com/93013179/216453286-c1c4b2de-137f-4c96-a8cc-a5aeaeb2ce07.png)
+#### Directors
+![Directors](https://user-images.githubusercontent.com/93013179/216453524-b1818832-14a4-4e0a-b7b8-bd461c09cb96.png)
+
+##Datos No Numericos
+####Generos de Crew
+![Gender2](https://user-images.githubusercontent.com/93013179/216453528-f0febce0-d628-4e6a-a43b-0e2054cf2c6e.png)
+####Generos de Películas
+![Genres](https://user-images.githubusercontent.com/93013179/216453531-389e61c4-f914-44ac-be6f-a358c67d0513.png)
+#### Status de las películas
+![Status](https://user-images.githubusercontent.com/93013179/216453536-6c0d666c-15ac-41d2-83ee-93395a8c854c.png)
+#### Top 5 Companias Productoras
+![Top5Companias](https://user-images.githubusercontent.com/93013179/216453537-bcac4765-1ae2-4ac4-8875-ee8c5742d55c.png)
+####Top 5 Departamentos de Crew
+![Top5Deparments](https://user-images.githubusercontent.com/93013179/216453542-b1926900-4d5c-4f41-b7f2-d342fdfdbce6.png)
+#### Top 5 Lenguajes Hablados
+![Top5LenguajesHablados](https://user-images.githubusercontent.com/93013179/216453544-b5f1db48-98ec-472a-b535-fbe0bf877bc7.png)
+####Top 5 PaisesProductores
+![Top5PaisesP](https://user-images.githubusercontent.com/93013179/216453547-c6cc2856-4649-4756-872e-3b47443b1d6f.png)
+####Años de lanzamiento de películas
+![Years](https://user-images.githubusercontent.com/93013179/216453551-6c54fde6-0fd9-414b-84b2-7460c6bb0cb2.png)
