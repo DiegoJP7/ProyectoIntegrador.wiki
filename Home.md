@@ -430,3 +430,140 @@ Los gráficos generados son los siguientes
 
 ## Gender Crew
 ![Gender2](https://user-images.githubusercontent.com/93013179/217522567-b01d0254-ee09-429d-bde0-0746db6d36e2.png)
+
+# Limpieza 
+## Columna Cast
+
+Analizaremos la columna cast y le haremos una limpieza, la columna Cast contiene datos de los actores que han actuado en una película, están dentro de un formato String, sin embargo, hay un problema notable, el problema es que no tenemos un-notable que nos ayude a separar el nombre de los actores, por lo cual simplemente tendremos una fila con todos los actores, pero sin un del imitador que nos ayude a distinguir la cantidad de actores debido a qué al no tener un.-estamos hablando de una sola línea de texto
+
+<img width="1552" alt="image" src="https://user-images.githubusercontent.com/93013179/217841806-e43224a0-9bc2-47c2-ae05-e23234a4a564.png">
+
+## Solución
+
+Para poder solucionar el problema de la columna Cast deberemos trabajar con un servicio externo, ese servicio se llama Meaning Cloud, el cual nos ayudará con el proceso de detección de los miembros de Cast para clasificarlos de mejor manera, ese servicio es gratuito en parte, nos brinda una API Key la cual usaremos en nuestro IDE para poder solucionar el problema de una mejor manera, cabe recalcar que este servicio funciona por número de solicitudes, es decir, qué le tendremos que enviar cierto número de solicitudes limitadas, y el tiempo de respuesta también es menor, por lo cual analizar las 4803 filas nos llevará bastante tiempo, por lo cual hay que analizar de manera correcta nuestro código, ya que si presenta algún error solo se mostrará después de haber mandado la solicitudes de texto al servicio externo, sin embargo, podemos solucionar ese problema haciendo un take
+Eso también nos limita a trabajar con la columna Cast, podemos sacar gráficos sin embargo, este proceso puede ser muy tardado y cada ejecución gastaría nuestros intentos limitados, por lo que también se ha ingeniado una manera de trabajar con Cast sin usar ese servicio externo
+
+Debemos importar el siguiente código a nuestro proyecto, el cual nos ayudará a conectarnos con el servicio externo que hemos estado utilizando para poder purificar la columna Cast, este de aquí funcionará con nuestra llave proporcionada por el servicio una vez nos registremos, recordado que tenemos intentos limitados y una velocidad reducida al ser una versión gratuita
+```scala
+ def actorsNames(dataRaw: String): Option[String] = {
+    val response: Response = requests
+      .post("http://api.meaningcloud.com/topics-2.0",
+        data = Map("key" -> "4c3a20ef3efdfbf831ed7c77088f5e58",
+          "lang" -> "en",
+          "txt" -> dataRaw,
+          "tt" -> "e"),
+        headers = Map("content-type" -> "application/x-www-form-urlencoded"))
+    Thread.sleep(500)
+    if(response.statusCode == 200) {
+      Option(response.text)
+    } else
+      Option.empty
+  }
+```
+<img width="531" alt="image" src="https://user-images.githubusercontent.com/93013179/217842014-a1f0620c-63e5-4076-910e-480e84022bea.png">
+
+# Columna Director y Cast
+La columna director y Cast tienen un problema debido a una codificación, la cual debe ser incluida para solucionar este problema, el problema consiste en que algunos nombres de directores y miembros de casas están en un formato de visualización diferente, el cual hace que se representen con valores y caracteres extraños, este tipo de caracteres son conocidos como unicode, para solucionar este problema no se debe recurrir a un servicio externo, como ya lo hemos hecho con CAST, ya que podemos trabajarlo sin problemas dentro de el lenguaje de programación con un código que nos ayudará con este problema
+
+"\u00c9ric Tessier"
+
+### Solución
+![image](https://user-images.githubusercontent.com/93013179/217842440-10cc4a99-cea7-447b-b296-a0d0a96c13e2.png)
+.map(StringContext.processEscapes): La función map se utiliza para transformar cada elemento en la colección. En este caso, se utiliza el método processEscapes de la clase StringContext para procesar caracteres de escape en cada elemento.
+.distinct: La función distinct se utiliza para quitar los valores duplicados en la colección resultante.
+.sorted: La función sorted se utiliza para ordenar los valores en la colección en orden alfabético.
+
+## Columna Crew
+Crew tiene un problema con el tipo de formato que está dentro de sus filas, este formato es de tipo Jason, por lo cual el problema relacionado con Crew son las comillas simples y las Comillas, dobles que puede haber dentro del bloque de Jasons que se encuentra en esta columna, esto es un problema al momento de procesar información de Crew, ya que el IDE puede tomar mal los datos y producir errores en su salida, este problema hace que no podamos procesar los datos de crew tanto para sacar analíticas de sus datos Como para poblar una base de datos, la solución más directa sería reemplazar todos estos casos por algo más compatible y que el lenguaje de programación no tenga problemas en detectar, esto quiere decir que vamos a estar reemplazando los problemas que tenga el Jason con el uso de comillas
+
+Solución
+```scala
+val pattern: Regex = "(\\s\"(.*?)\",)".r
+  val pattern2: Regex = "([a-z]\\s\"(.*?)\"\\s*[A-Z])".r
+  val pattern3: Regex = "(:\\s'\"(.*?)',)".r
+
+  val patternsTR = List(
+    (pattern2, "\"", "-u0022"),
+    (pattern, "'", "-u0027"),
+    (pattern3, "\"", "-u0022")
+  )
+  def funcion(original: String, patternsTR: List[(Regex, String, String)]) = {
+
+    var txtOr = original
+    for (p <- patternsTR) {
+      for (m <- p._1.findAllIn(txtOr)) {
+        val textOriginal = m
+        val replacementText = m.replace(p._2, p._3)
+        txtOr = txtOr.replace(textOriginal, replacementText)
+      }
+    }
+    txtOr
+  }
+```
+
+val patternsTR = List((pattern2, "\"", "-u0022"), (pattern, "'", "-u0027"), (pattern3, "\"", "-u0022")) define una lista de tuplas que contienen cada una de las expresiones regulares, el carácter a buscar y el carácter de reemplazo correspondiente.
+La función funcion toma como entrada una cadena de texto original y la lista de tuplas definida anteriormente.
+Dentro de la función, se utiliza un bucle for para iterar sobre cada una de las tuplas en la lista patternsTR.
+Dentro de este bucle for, se utiliza otro bucle for para buscar todas las ocurrencias del patrón en la cadena de texto original.
+Para cada ocurrencia encontrada, se reemplaza el patrón por el carácter de reemplazo correspondiente.
+Al final del bucle, la cadena de texto original se actualiza con los reemplazos realizados.
+La función devuelve la cadena de texto resultante después de realizar todos los reemplazos.
+
+# Trabajo con Base de datos 
+
+## Conexión con Base de Datos
+
+Ya que estamos trabajando en conjunto con la base de datos, debemos enviar información a la misma a través de sentencias, pero en primer lugar, debemos establecer la conexión con la base de datos a través de nuestro lenguaje de programación, para realizar eso no hay nada que podamos hacer de forma nativa, sin embargo, podemos utilizar librerías que nos ayuden a conectar nuestra base de datos con nuestro programa
+
+![image](https://user-images.githubusercontent.com/93013179/217843130-860b8a61-c061-4329-8472-b540a9f5acf8.png)
+Buscaremos la siguiente librería para poder conectar nuestra base de datos a nuestro IDE, además de eso utilizaremos la siguiente sentencia para conectarnos a la base de datos que nosotros hayamos creado previamente, esto debe ser una base de datos creada en el programa MySQL
+
+Debemos colocar nuestra clave específicamente donde está la palabra clave, además de cambiar la ubicación de la base de datos, en el caso de que se vaya a trabajar por cuenta propia, debido a que esta base de datos está localizada, de forma local dentro de una computadora, por la cual, sin la misma será imposible acceder a esta base de datos de forma remota
+
+# Creación de Tablas Base de Datos
+Para insertar datos en nuestra base de datos, primeramente debemos crear tablas, las cuales almacenarán estas mismas, por lo cual tenemos dos opciones a considerar, la primera es crear las tablas desde nuestro administrador de base de datos o lo podremos hacer mediante sentencias dentro de nuestro lenguaje de programación, cualquiera de las dos opciones son válidas, en mi preferencia yo he elegido por crear las tablas directamente desde mi administrador de base de datos, sin embargo, también se puede hacer desde nuestro lenguaje de programación, y no es tan difícil como pareciera\
+![image](https://user-images.githubusercontent.com/93013179/217843262-4e371283-3b45-4f65-8484-3af2c660d4cf.png)
+
+Para la creación de la tabla, simplemente debemos colocar las instancias con los valores correspondientes a los que van a tener las tablas, habrá que identificar de manera correcta el tipo de dato que se va a insertar en cada columna, utilizamos la sentencia Drop table porque cada vez que queramos ingresar nueva información debemos eliminar y volver a crear la tabla para vaciar sus datos y que así no tenga problemas de duplicación
+
+![image](https://user-images.githubusercontent.com/93013179/217843307-0b5cc673-e873-4d11-b690-a36d4e3904b2.png)
+
+Esto sería la manera de insertar y crear una tabla en nuestro lenguaje de programación que hemos venido trabajando, esto obviamente con ayuda de librerías, que ya las hemos venido repasando y una sentencia es extra
+
+# Insertar Datos Base de Datos
+Para comenzar a insertar los datos en nuestra tabla ya creada, debemos tener en cuenta que hemos desarrollado varias opciones para hacerlo según nos convenga, hay tres opciones para insertar los datos
+
+### Inserción por lenguaje de programación
+Esta opción, básicamente lo que nos permite hacer es insertar los datos directamente del CSV en el que trabajamos a nuestra base de datos a través de algunas sentencias hechas en nuestro lenguaje de programación, eso quiere decir que nosotros solo necesitamos configurar de manera correcta los datos que vayan a ingresar y ejecutar el programa
+![image](https://user-images.githubusercontent.com/93013179/217843454-a4fbc4dd-93a7-4267-80a1-db226b24c57f.png)
+
+![image](https://user-images.githubusercontent.com/93013179/217843485-59210b12-74de-4471-9083-8698ea5e5c0a.png)
+
+Después de esto tendremos nuestro código a la izquierda, el cual nos ayudará a procesar la información de nuestro CSV para insertarlo directamente en las tablas, en este caso, le estamos mandando las filas y columnas, a las cuales van a pertenecer cada posición en la dispersión de datos, por lo cual, nuestra creación de base de datos debe ser idéntica a lo que le vamos a mandar, en cambio, en el lado de arriba tenemos nuestra sentencia SQL Insert Into la cual nos ayudará a ingresar los datos dentro de nuestras tablas en nuestra base de datos previamente creadas, esto tiene que ser idéntico al nombre que tenemos en las columnas creadas en nuestra base de datos, debido a que si no coincide el nombre de la columna con el nombre que estamos poniendo en nuestro código, saldrá un error diciendo que no encuentra tal tabla dentro de nuestra base de datos
+
+### Inserción por Script Generado
+Esta opción genera un script. SQL, el cual tiene la sentencias para crear e insertar todos los datos que le hayamos proporcionado para nuestra base de datos, la ventaja de esto es que podemos tener nuestra sentencia guardada en un documento gracias a el código que vamos a ver a continuación, el cual nos ayuda a crear un archivo que contenga la sentencias SQL, las cuales ejecutaremos en nuestro programa de base de datos y necesidad de introducirlos por lenguaje de programación como el anterior caso
+
+![image](https://user-images.githubusercontent.com/93013179/217843605-40dd0a0d-cd5c-4258-be9b-b09047eaaf41.png)
+![image](https://user-images.githubusercontent.com/93013179/217843633-e3e3e1d4-23a5-496e-8045-e4be2c2a92cf.png)
+
+### Inserción por CVS
+La selección por CSV se hace directamente en el programa de base de datos, a través de una herramienta nativa, lo que nosotros haremos es generar el CSV limpio y con las columnas que queramos insertar en nuestra base de datos, este método es muy práctico, ya que genera el CSV, el cual, al ser importado a la base de datos se hará de una manera más sencilla y práctica, teniendo más opciones de importación y eligiendo otras configuraciones, que no podríamos hacerlo por medio de los scripts y la inserción directa por el lenguaje de programación
+
+![image](https://user-images.githubusercontent.com/93013179/217843763-c5bae909-3d76-48f0-990e-b2c1d9d7b4f2.png)
+Para realizar el CSV primero que nada deberemos elegir la columna o las columnas que queramos utilizar para nuestro nuevo CSV, dependiendo de las columnas que vayamos a utilizar, debemos tomar en cuenta los problemas de limpieza que nos han dado anteriormente si es que existen, debemos tomar en cuenta también su tipo de dato y más variables, en mi caso yo quiero un CSV que tenga cuatro columnas y para cada una, dependiendo de las necesidades, he puesto su sentencia adecuada
+
+![image](https://user-images.githubusercontent.com/93013179/217843916-1809cce3-513c-4810-9253-e58c981190ed.png)
+
+Utilizaremos este código para guardar nuestro CSV con las tablas que queramos, de esta manera lo podremos importar sin ningún problema en nuestra base de datos
+
+# Resultados 
+Insert Into y Script
+
+# Insert CSV
+
+![image](https://user-images.githubusercontent.com/93013179/217844096-68160f60-b484-4458-ace4-b9544028670a.png)
+
+![image](https://user-images.githubusercontent.com/93013179/217844125-1ff52757-96a9-4817-9a48-10c53aa33beb.png)
+
+![image](https://user-images.githubusercontent.com/93013179/217844156-eabc4bff-9df6-4a14-9c54-a7f4f73cb1f3.png)
